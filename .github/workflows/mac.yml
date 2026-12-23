@@ -1,0 +1,23 @@
+name: Build Mac app
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: macos-15   # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: brew install cairo pkg-config
+      - run: |
+          python -m venv venv
+          source venv/bin/activate
+          python -m pip install -r requirements.txt
+          python ModuleUpdate.py --yes
+          python setup.py bdist_mac --yes
+      - run: ditto -c -k --keepParent build/Archipelago.app Archipelago-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Archipelago-mac
+          path: Archipelago-mac.zip
